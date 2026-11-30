@@ -14,11 +14,16 @@ def test_orchestrator_combines_core_and_llm():
         )
     ]
     
-    # Mock للـ LLM (لا نريد استدعاء Ollama الحقيقي في الاختبار)
+    # Mock للـ LLM (نضع Mock لكلا الدالتين)
     mock_llm = Mock()
     mock_llm.summarize_violations.return_value = "تم اكتشاف مخالفة أمنية خطيرة."
+    mock_llm.analyze_with_context.return_value = "تم اكتشاف مخالفة أمنية خطيرة."
     
-    orchestrator = ArchitectureOrchestrator(llm=mock_llm)
+    # Mock للـ Vector DB (لتجنب استخدام ChromaDB حقيقي في الاختبار)
+    mock_vector_db = Mock()
+    mock_vector_db.search_similar_rules.return_value = []  # لا توجد قواعد مسترجعة
+    
+    orchestrator = ArchitectureOrchestrator(llm=mock_llm, vector_db=mock_vector_db)
     
     # 2. Act
     result = orchestrator.analyze_document(sample_text, "test.md", rules)
@@ -30,5 +35,5 @@ def test_orchestrator_combines_core_and_llm():
     assert result["requires_human_approval"] is True
     assert result["status"] == "pending_approval"
     
-    # التحقق من أن LLM تم استدعاؤه
+    # التحقق من أن LLM تم استدعاؤه (summarize_violations لأن similar_rules فارغة)
     mock_llm.summarize_violations.assert_called_once()
