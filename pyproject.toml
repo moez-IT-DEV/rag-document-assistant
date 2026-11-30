@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-document-assistant"
+version = "0.1.0"
+description = "نظام RAG محلي لمراجعة الوثائق المعمارية"
+requires-python = ">=3.9"
+dependencies = [
+    "pydantic",
+    "pytest",
+    "ollama",
+    "chromadb",
+]
+
+[tool.setuptools.packages.find]
+include = ["core*", "agents*", "integrations*"]

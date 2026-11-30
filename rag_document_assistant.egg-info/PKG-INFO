@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: rag-document-assistant
+Version: 0.1.0
+Summary: نظام RAG محلي لمراجعة الوثائق المعمارية
+Requires-Python: >=3.9
+Requires-Dist: pydantic
+Requires-Dist: pytest
+Requires-Dist: ollama
+Requires-Dist: chromadb
