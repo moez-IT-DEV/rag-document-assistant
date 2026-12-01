@@ -1,21 +1,28 @@
+
+```python
 import ollama
 from typing import Optional, List
 
 class LocalLLM:
-
+    """
+    غلاف (Wrapper) للتواصل مع النموذج المحلي عبر Ollama.
+    هذا هو المكان الوحيد الذي يعتمد على مكتبة Ollama.
+    """
     
     def __init__(self, model_name: str = "qwen2.5-coder:7b"):
         self.model_name = model_name
     
     def generate_analysis(self, prompt: str) -> str:
-       
+        """
+        يرسل prompt إلى النموذج المحلي ويُرجع الرد.
+        """
         try:
             response = ollama.chat(
                 model=self.model_name,
                 messages=[
                     {
                         'role': 'system',
-                        'content': 'أنت مساعد هندسي متخصص في مراجعة الوثائق المعمارية. أجب بدقة واختصار.'
+                        'content': 'أنت خبير في مراجعة الأكواد والأمن السيبراني والهندسة المعمارية للبرمجيات. أجب بدقة واختصار.'
                     },
                     {
                         'role': 'user',
@@ -28,9 +35,11 @@ class LocalLLM:
             return f"خطأ في التواصل مع النموذج المحلي: {str(e)}"
     
     def summarize_violations(self, violations: List[str], document_name: str) -> str:
-     
+        """
+        يلخص المخالفات المكتشفة باستخدام الذكاء الاصطناعي.
+        """
         if not violations:
-            return f"المستند '{document_name}' لا يحتوي على مخالفات معمارية."
+            return f"المستند '{document_name}' لا يحتوي على مخالفات معمارية أو أمنية."
         
         violations_text = "\n".join([f"- {v}" for v in violations])
         prompt = f"""
@@ -47,31 +56,45 @@ class LocalLLM:
         return self.generate_analysis(prompt)
     
     def analyze_with_context(self, document_text: str, similar_rules: List[dict]) -> str:
-      
+        """
+        يحلل المستند/الكود باستخدام السياق المسترجع من قاعدة البيانات المتجهة.
+        يركز على: الهندسة المعمارية + الأمن السيبراني + جودة الكود.
+        """
         if not similar_rules:
-            return "لم يتم العثور على قواعد معمارية ذات صلة في قاعدة المعرفة."
+            return "لم يتم العثور على قواعد ذات صلة في قاعدة المعرفة."
         
         # بناء السياق من القواعد المسترجعة
         context_rules = "\n\n".join([
-            f"القاعدة {i+1} ({rule['id']}):\n{rule['text']}"
+            f"القاعدة {i+1} ({rule['id']}) - [{rule.get('metadata', {}).get('category', 'unknown')}]:\n{rule['text']}"
             for i, rule in enumerate(similar_rules)
         ])
         
         prompt = f"""
-أنت مساعد هندسي متخصص في مراجعة الوثائق المعمارية.
+أنت خبير في مراجعة الأكواد والأمن السيبراني والهندسة المعمارية للبرمجيات.
 
-القواعد المعمارية ذات الصلة بالمستند:
+القواعد والمعايير ذات الصلة بالمستند/الكود:
 {context_rules}
 
-المستند المراد تحليله:
+المستند/الكود المراد مراجعته:
 {document_text}
 
-المطلوب:
-1. قارن المستند بالقواعد المعمارية أعلاه.
-2. حدد أي مخالفات أو نقاط ضعف.
-3. إذا لم توجد مخالفات، اذكر ذلك بوضوح.
-4. قدم توصية واحدة محددة للتحسين.
+المطلوب منك (بشكل منظم):
 
-أجب بدقة واختصار باللغة العربية.
+1. 🔴 المخالفات الحرجة (Critical Violations):
+   - اذكر أي مخالفات أمنية أو معمارية خطيرة.
+   - إذا لم توجد، اكتب "لا توجد".
+
+2. 🟡 نقاط الضعف (Weaknesses):
+   - اذكر أي مشاكل في جودة الكود أو الأداء.
+   - إذا لم توجد، اكتب "لا توجد".
+
+3. 💡 التوصيات (Recommendations):
+   - قدم 2-3 توصيات محددة وقابلة للتنفيذ.
+   - رتبها حسب الأولوية.
+
+4. ✅ النقاط الإيجابية (Positives):
+   - اذكر ما هو جيد في المستند/الكود (إن وجد).
+
+أجب بدقة واختصار باللغة العربية. استخدم رموز Emoji للتنظيم.
 """
         return self.generate_analysis(prompt)
