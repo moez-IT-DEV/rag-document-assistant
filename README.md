@@ -62,7 +62,3 @@ ollama pull nomic-embed-text
 
 # 4. تشغيل المثال التوضيحي
 python -m examples.demo
-
-    style C fill:#d4edda,stroke:#28a745
-    style E fill:#cce5ff,stroke:#007bff
-    style G fill:#fff3cd,stroke:#ffc107
