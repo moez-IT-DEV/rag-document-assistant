@@ -56,6 +56,26 @@ cd rag-document-assistant
 pip install -r requirements.txt
 pip install -e .
 
+
+
+
+
+
+
+graph TD
+    A[كود / مستند / فاتورة] --> B(Orchestrator)
+    B -->|1. فحص نقي| C[Core: Rule Checker]
+    B -->|2. بحث دلالي| D[Integration: ChromaDB]
+    D -->|سياق مسترجع| E[Agent: Local Qwen via Ollama]
+    C --> F[تجميع النتائج]
+    E --> F
+    F --> G{Human-in-the-Loop}
+    G -->|موافقة| H[تقرير نهائي / دمج]
+    G -->|رفض| I[تعديل يدوي]
+    
+    style C fill:#d4edda,stroke:#28a745
+    style E fill:#cce5ff,stroke:#007bff
+    style G fill:#fff3cd,stroke:#ffc107
 # 3. التأكد من تثبيت Ollama وتشغيل نموذج Qwen محلياً
 ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
