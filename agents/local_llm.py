@@ -1,5 +1,3 @@
-
-```python
 import ollama
 from typing import Optional, List
 
