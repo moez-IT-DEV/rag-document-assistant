@@ -56,12 +56,13 @@ cd rag-document-assistant
 pip install -r requirements.txt
 pip install -e .
 
+# 3. التأكد من تثبيت Ollama وتشغيل نموذج Qwen محلياً
+ollama pull qwen2.5-coder:7b
+ollama pull nomic-embed-text
 
-
-
-
-
-
+# 4. تشغيل المثال التوضيحي
+python -m examples.demo
+```
 graph TD
     A[كود / مستند / فاتورة] --> B(Orchestrator)
     B -->|1. فحص نقي| C[Core: Rule Checker]
@@ -76,9 +77,3 @@ graph TD
     style C fill:#d4edda,stroke:#28a745
     style E fill:#cce5ff,stroke:#007bff
     style G fill:#fff3cd,stroke:#ffc107
-# 3. التأكد من تثبيت Ollama وتشغيل نموذج Qwen محلياً
-ollama pull qwen2.5-coder:7b
-ollama pull nomic-embed-text
-
-# 4. تشغيل المثال التوضيحي
-python -m examples.demo
