@@ -61,4 +61,4 @@ ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
 
 # 4. تشغيل المثال التوضيحي
-python -m examples.demo
+python app.py
