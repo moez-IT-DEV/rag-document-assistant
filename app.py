@@ -4,64 +4,62 @@ from agents.orchestrator import ArchitectureOrchestrator
 from integrations.vector_db import VectorDatabase
 
 def initialize_vector_db():
-    """تهيئة قاعدة البيانات المتجهة بالقواعد المعمارية والأمنية"""
     vector_db = VectorDatabase()
     vector_db.clear_collection()
-    
     company_rules = [
-        {"id": "SEC-001", "text": "يجب تشفير جميع قواعد البيانات الخارجية باستخدام AES-256 على الأقل. لا يُسمح بتخزين البيانات الحساسة (PII) بدون تشفير.", "metadata": {"category": "security", "priority": "critical"}},
-        {"id": "SEC-002", "text": "يجب وجود جدار حماية (Firewall) بين جميع الشبكات الداخلية والخارجية. يجب استخدام VPN للوصول الإداري.", "metadata": {"category": "security", "priority": "critical"}},
-        {"id": "SEC-003", "text": "جميع كلمات المرور يجب أن تكون مشفرة باستخدام bcrypt أو Argon2. لا يُسمح باستخدام MD5/SHA1.", "metadata": {"category": "security", "priority": "high"}},
-        {"id": "ARCH-001", "text": "التطبيقات الكبيرة يجب أن تستخدم نمط Microservices. الأنظمة Monolithic مرفوضة للتطبيقات الجديدة.", "metadata": {"category": "architecture", "priority": "high"}},
-        {"id": "CODE-001", "text": "جميع الدوال العامة يجب أن تحتوي على Type Hints و Docstrings. يجب ألا تتجاوز الدالة 50 سطراً.", "metadata": {"category": "code_quality", "priority": "medium"}},
-        {"id": "CODE-002", "text": "يجب استخدام Exception Handling مناسب. لا يُسمح بـ 'except:' عام. يجب تسجيل جميع الاستثناءات.", "metadata": {"category": "code_quality", "priority": "medium"}}
+        {"id": "SEC-001", "text": "يجب تشفير جميع قواعد البيانات الخارجية باستخدام AES-256 على الأقل.", "metadata": {"category": "security"}},
+        {"id": "SEC-002", "text": "يجب وجود جدار حماية بين الشبكات الداخلية والخارجية.", "metadata": {"category": "security"}},
+        {"id": "SEC-003", "text": "كلمات المرور يجب أن تكون مشفرة باستخدام bcrypt أو Argon2. ممنوع MD5.", "metadata": {"category": "security"}},
+        {"id": "ARCH-001", "text": "التطبيقات الكبيرة يجب أن تستخدم نمط Microservices.", "metadata": {"category": "architecture"}},
+        {"id": "CODE-001", "text": "الدوال العامة يجب أن تحتوي على Type Hints و Docstrings.", "metadata": {"category": "code_quality"}}
     ]
-    
     vector_db.add_rules(company_rules)
     return vector_db
 
 TRADITIONAL_RULES = [
-    ArchitectureRule(rule_id="SEC-01", description="يجب تشفير جميع قواعد البيانات الخارجية", keywords_to_check=["mysql://", "password", "بدون تشفير"]),
-    ArchitectureRule(rule_id="SEC-02", description="يجب استخدام خوارزميات تشفير قوية", keywords_to_check=["md5", "sha1", "plaintext"]),
-    ArchitectureRule(rule_id="CODE-01", description="يجب تجنب SQL Injection", keywords_to_check=["f\"SELECT", "f\"INSERT", "f\"UPDATE"])
+    ArchitectureRule(rule_id="SEC-01", description="تشفير قواعد البيانات", keywords_to_check=["mysql://", "password"]),
+    ArchitectureRule(rule_id="SEC-02", description="خوارزميات تشفير قوية", keywords_to_check=["md5", "sha1"]),
+    ArchitectureRule(rule_id="CODE-01", description="تجنب SQL Injection", keywords_to_check=["f\"SELECT", "f\"INSERT"])
 ]
 
 def analyze_document(document_text: str):
     if not document_text.strip():
-        return "⚠️ الرجاء إدخال نص للتحليل", "", "", ""
-    
+        return "⚠️ الرجاء إدخال نص", "", "", ""
     try:
         vector_db = initialize_vector_db()
         orchestrator = ArchitectureOrchestrator(vector_db=vector_db)
-        result = orchestrator.analyze_document(document_text, "user_document.md", TRADITIONAL_RULES)
+        result = orchestrator.analyze_document(document_text, "user_doc.md", TRADITIONAL_RULES)
         
         core = result["core_analysis"]
-        summary = f"""📄 **المستند:** {core.document_name}
-🔍 **عدد المخالفات:** {len(core.violations)}
-⚠️ **مستوى الخطورة:** {core.risk_level.value.upper()}
-👤 **يحتاج موافقة بشرية:** {'نعم ✅' if core.requires_human_approval else 'لا ❌'}
-🤖 **الحالة:** {result['status']}"""
+        summary = f"📄 **المستند:** {core.document_name}\n🔍 **المخالفات:** {len(core.violations)}\n⚠️ **الخطورة:** {core.risk_level.value.upper()}\n👤 **موافقة بشرية:** {'نعم ✅' if core.requires_human_approval else 'لا ❌'}"
         
-        violations_text = "**🔎 المخالفات المكتشفة (Core Logic):**\n\n" + "\n".join([f"{i}. {v}" for i, v in enumerate(core.violations, 1)]) if core.violations else "✅ **لم يتم اكتشاف مخالفات في Core Logic**"
-        
-        rag_text = "**📚 القواعد المسترجعة من قاعدة المعرفة (RAG):**\n\n" + "\n\n".join([f"{i}. **[{rule['id']}]** ({rule.get('metadata', {}).get('category', 'unknown')})\n   {rule['text']}" for i, rule in enumerate(result["rag_context"], 1)]) if result["rag_context"] else "ℹ️ لم يتم العثور على قواعد ذات صلة."
-        
-        ai_text = f"**🤖 التحليل الذكي (Qwen 2.5-Coder محلياً):**\n\n{result['ai_summary']}"
+        violations_text = "**🔎 المخالفات (Core Logic):**\n" + "\n".join([f"{i}. {v}" for i, v in enumerate(core.violations, 1)]) if core.violations else "✅ لا توجد مخالفات"
+        rag_text = "**📚 القواعد المسترجعة (RAG):**\n" + "\n".join([f"{i}. [{r['id']}] {r['text']}" for i, r in enumerate(result["rag_context"], 1)]) if result["rag_context"] else "ℹ️ لا توجد قواعد ذات صلة"
+        ai_text = f"**🤖 التحليل الذكي (Qwen):**\n\n{result['ai_summary']}"
         
         return summary, violations_text, rag_text, ai_text
     except Exception as e:
-        return f"❌ حدث خطأ: {str(e)}", "", "", ""
+        return f"❌ خطأ: {str(e)}", "", "", ""
 
 def create_interface():
-    sample_code = """# Pull Request: User Authentication Module
-## الكود:
-```python
-import hashlib
-from database import get_connection
+    sample_code = "def login(password):\n    hashed = hashlib.md5(password.encode()).hexdigest()\n    query = f\"SELECT * FROM users WHERE password='{hashed}'\""
+    
+    with gr.Blocks(title="Local RAG Reviewer", theme=gr.themes.Soft()) as demo:
+        gr.Markdown("# 🏗️ Local RAG Security & Architecture Reviewer\n🔒 خصوصية 100% | يعمل محلياً عبر Qwen + Ollama")
+        with gr.Row():
+            with gr.Column(scale=2):
+                input_box = gr.Textbox(label="📝 أدخل الكود أو المستند", lines=10, value=sample_code)
+                analyze_btn = gr.Button("🚀 بدء التحليل", variant="primary")
+            with gr.Column(scale=3):
+                summary_box = gr.Markdown(label="📊 الملخص")
+                violations_box = gr.Markdown(label="🔎 المخالفات")
+                rag_box = gr.Markdown(label="📚 قواعد RAG")
+                ai_box = gr.Markdown(label="🤖 تحليل Qwen")
+        
+        analyze_btn.click(fn=analyze_document, inputs=[input_box], outputs=[summary_box, violations_box, rag_box, ai_box])
+    return demo
 
-def register_user(username, password, email):
-    conn = get_connection("mysql://admin:password123@db.example.com/users")
-    hashed_password = hashlib.md5(password.encode()).hexdigest()
-    query = f"INSERT INTO users (username, password, email) VALUES ('{username}', '{hashed_password}', '{email}')"
-    conn.execute(query)
-    return {"status": "success"}
+if __name__ == "__main__":
+    print("🚀 جاري تشغيل الواجهة...")
+    demo = create_interface()
+    demo.launch(server_name="127.0.0.1", server_port=7860, share=True)
