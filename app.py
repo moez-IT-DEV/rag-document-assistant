@@ -152,3 +152,58 @@ def login_user(username, password):
     if user:
         return {"status": "success", "token": "hardcoded_token_12345"}
     return {"status": "failed"}
+    with gr.Blocks(
+    title="🏗️ Local RAG Security & Architecture Reviewer",
+    theme=gr.themes.Soft()
+) as demo:
+    gr.Markdown(
+        """
+        # 🏗️ Local RAG Security & Architecture Reviewer
+        ### نظام ذكاء اصطناعي محلي لمراجعة الأكواد والوثائق المعمارية
+        
+        🔒 **الخصوصية 100%**: يعمل بالكامل على Qwen 2.5-Coder محلياً عبر Ollama  
+        🎯 **يكتشف**: SQL Injection, Weak Encryption, Hardcoded Credentials, Architectural Violations  
+        👤 **Human-in-the-Loop**: يقترح، لكن المطور البشري يقرر
+        """
+    )
+    
+    with gr.Row():
+        with gr.Column(scale=2):
+            input_box = gr.Textbox(
+                label="📝 أدخل الكود أو المستند للمراجعة",
+                placeholder="الصق هنا Pull Request، كود، أو وثيقة معمارية...",
+                lines=15,
+                value=sample_code
+            )
+            analyze_btn = gr.Button("🚀 بدء التحليل الذكي", variant="primary", size="lg")
+        
+        with gr.Column(scale=3):
+            summary_box = gr.Markdown(label="📊 الملخص العام")
+            violations_box = gr.Markdown(label="🔎 المخالفات")
+            rag_box = gr.Markdown(label="📚 القواعد المسترجعة (RAG)")
+            ai_box = gr.Markdown(label="🤖 التحليل الذكي")
+    
+    analyze_btn.click(
+        fn=analyze_document,
+        inputs=[input_box],
+        outputs=[summary_box, violations_box, rag_box, ai_box]
+    )
+    
+    gr.Markdown(
+        """
+        ---
+        ### 🏗️ البنية المعمارية
+        ```
+        Core Logic (Python نقي) → Vector DB (ChromaDB) → Local Qwen → Human Approval
+        ```
+        
+        ### 💡 جرب هذه الأمثلة:
+        - كود يحتوي على SQL Injection
+        - وثيقة معمارية تستخدم نمط Monolithic
+        - كود يخزن كلمات المرور بـ MD5
+        
+        🔗 [المستودع على GitHub](https://github.com/moez-IT-DEV/rag-document-assistant)
+        """
+    )
+
+return demo
