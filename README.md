@@ -274,14 +274,6 @@ pip install pytest
 
 ---
 
-## 📞 التواصل (Contact)
-
-للاستفسارات أو الاقتراحات:
-- GitHub Issues: [افتح تذكرة جديدة](https://github.com/moez-IT-DEV/rag-document-assistant/issues)
-- LinkedIn: [Moez IT DEV](https://www.linkedin.com/in/moez-it-dev)
-
----
-
 ## 🙏 شكر وتقدير (Acknowledgments)
 
 - [Ollama](https://ollama.com/) - لتشغيل النماذج المحلية
